@@ -2450,12 +2450,7 @@ trackPlacementResult.unplacedTracks.forEach(
   }
 );
 
-if (trackPlacementResult.unplacedTracks.length > 0) {
-  result.append(
-    unplacedTrackHeading,
-    unplacedTrackList
-  );
-}
+       
        
       entries.forEach(([label, count]) => {
         const item = document.createElement("li");
