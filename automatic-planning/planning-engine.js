@@ -2465,6 +2465,11 @@ if (trackPlacementResult.unplacedTracks.length > 0) {
 
       result.append(heading, list);
 
+result.append(
+  problemHeading,
+  problemList
+);
+       
     } catch (error) {
       result.textContent =
         "Fehler beim Laden der Planungsdaten: " +
