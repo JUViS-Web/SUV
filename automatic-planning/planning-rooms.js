@@ -303,3 +303,116 @@ function validateAutoPlanningRooms(data, state) {
   };
 }
 
+/**
+ * Weist jedem einzelnen Schienenkurs
+ * einen eigenen geeigneten Raum zu.
+ */
+function assignAutoPlanningTrackRooms(data, state) {
+  const trackPlacements = state.placements.filter(
+    placement =>
+      placement.block.type === "track"
+  );
+
+  const assigned = [];
+  const unassigned = [];
+
+  for (const placement of trackPlacements) {
+    const usedRoomIds = new Set();
+
+    for (const assignment of placement.assignments || []) {
+      const subject = data.subjects.find(
+        item => item.id === assignment.subjectId
+      );
+
+      const requiredRoomType =
+        subject?.required_room_type || null;
+
+      const availableRooms = data.rooms.filter(room =>
+        !usedRoomIds.has(room.id) &&
+        isAutoPlanningRoomAvailable(
+          state,
+          room.id,
+          placement.weekday,
+          placement.periodStart,
+          placement.periodEnd
+        )
+      );
+
+      let candidates = [];
+
+      if (requiredRoomType) {
+        candidates = availableRooms.filter(
+          room =>
+            room.room_type === requiredRoomType
+        );
+      }
+
+      let isFallback = false;
+
+      if (candidates.length === 0) {
+        candidates = availableRooms.filter(
+          room =>
+            String(room.room_type || "")
+              .toLowerCase()
+              .includes("klassenraum")
+        );
+
+        isFallback = Boolean(requiredRoomType);
+      }
+
+      const room = candidates[0];
+
+      if (!room) {
+        unassigned.push({
+          placement,
+          assignment,
+          reason:
+            "Kein geeigneter freier Raum für diesen Schienenkurs."
+        });
+
+        continue;
+      }
+
+      const reserved = reserveAutoPlanningRoom(
+        state,
+        room.id,
+        placement.weekday,
+        placement.periodStart,
+        placement.periodEnd
+      );
+
+      if (!reserved) {
+        unassigned.push({
+          placement,
+          assignment,
+          reason: "Raum konnte nicht reserviert werden."
+        });
+
+        continue;
+      }
+
+      usedRoomIds.add(room.id);
+
+      assignment.roomId = room.id;
+      assignment.roomName = room.name;
+      assignment.roomIsFallback = isFallback;
+
+      assigned.push({
+        placement,
+        assignment,
+        room,
+        isFallback
+      });
+    }
+  }
+
+  return {
+    assigned,
+    unassigned,
+    assignedCount: assigned.length,
+    unassignedCount: unassigned.length,
+    isComplete: unassigned.length === 0
+  };
+}
+
+
