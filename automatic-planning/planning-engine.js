@@ -2333,6 +2333,15 @@ const roomAssignmentResult =
     trackPlacementResult
   );
 
+// Räume für einzelne Schienenkurse zuweisen
+const trackRoomAssignmentResult =
+  assignAutoPlanningTrackRooms(
+    data,
+    trackPlacementResult
+  );
+
+       
+       
 // Raumzuweisungen unabhängig überprüfen
 const roomValidationResult =
   validateAutoPlanningRooms(
