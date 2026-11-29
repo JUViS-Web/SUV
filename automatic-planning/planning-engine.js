@@ -2326,6 +2326,20 @@ const trackPlacementResult =
     placementResult
   );
 
+// Räume für reguläre Unterrichtsblöcke zuweisen
+const roomAssignmentResult =
+  assignAutoPlanningRooms(
+    data,
+    trackPlacementResult
+  );
+
+// Raumzuweisungen unabhängig überprüfen
+const roomValidationResult =
+  validateAutoPlanningRooms(
+    data,
+    trackPlacementResult
+  );
+
 const validationResult =
   validateAutoPlanningPlacements(
     trackPlacementResult,
