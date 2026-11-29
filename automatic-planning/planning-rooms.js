@@ -135,3 +135,59 @@ function getAutoPlanningRoomCandidates(
 }
 
 
+/**
+ * Weist einem regulären Unterrichtsblock
+ * einen geeigneten Raum zu.
+ */
+function assignAutoPlanningRoomToPlacement(
+  data,
+  state,
+  placement
+) {
+  if (placement.block.type !== "regular") {
+    return {
+      success: false,
+      reason: "Dieser Blocktyp wird hier nicht verarbeitet."
+    };
+  }
+
+  const candidates = getAutoPlanningRoomCandidates(
+    data,
+    state,
+    placement.block,
+    placement.weekday,
+    placement.periodStart,
+    placement.periodEnd
+  );
+
+  for (const candidate of candidates) {
+    const reserved = reserveAutoPlanningRoom(
+      state,
+      candidate.room.id,
+      placement.weekday,
+      placement.periodStart,
+      placement.periodEnd
+    );
+
+    if (!reserved) {
+      continue;
+    }
+
+    placement.roomId = candidate.room.id;
+    placement.roomName = candidate.room.name;
+    placement.roomIsFallback = candidate.isFallback;
+
+    return {
+      success: true,
+      room: candidate.room,
+      isFallback: candidate.isFallback
+    };
+  }
+
+  return {
+    success: false,
+    reason: "Kein geeigneter freier Raum verfügbar."
+  };
+}
+
+
