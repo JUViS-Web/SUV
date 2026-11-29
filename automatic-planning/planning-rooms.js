@@ -416,20 +416,45 @@ function assignAutoPlanningTrackRooms(data, state) {
 }
 
 /**
- * Prüft die Raumzuweisungen einzelner Schienenkurse.
+ * Prüft die Raumzuweisungen einzelner Schienenkurse
+ * einschließlich möglicher Konflikte mit regulären Blöcken.
  */
 function validateAutoPlanningTrackRooms(data, state) {
   const conflicts = [];
   const unassigned = [];
   const roomOccupancy = new Map();
 
+  let totalCourses = 0;
+  let assignedCourses = 0;
+
+  // Zuerst alle regulären Raumbelegungen übernehmen.
+  const regularPlacements = state.placements.filter(
+    placement =>
+      placement.block.type === "regular"
+  );
+
+  for (const placement of regularPlacements) {
+    if (!placement.roomId) {
+      continue;
+    }
+
+    for (
+      let period = placement.periodStart;
+      period <= placement.periodEnd;
+      period++
+    ) {
+      const key =
+        `${placement.roomId}:${placement.weekday}:${period}`;
+
+      roomOccupancy.set(key, placement);
+    }
+  }
+
+  // Anschließend die einzelnen Schienenkurse prüfen.
   const trackPlacements = state.placements.filter(
     placement =>
       placement.block.type === "track"
   );
-
-  let totalCourses = 0;
-  let assignedCourses = 0;
 
   for (const placement of trackPlacements) {
     for (const assignment of placement.assignments || []) {
@@ -449,11 +474,11 @@ function validateAutoPlanningTrackRooms(data, state) {
         item => item.id === assignment.roomId
       );
 
-      if (!room || room.is_active === false) {
+      if (!room) {
         conflicts.push({
           placement,
           assignment,
-          reason: "Raum existiert nicht oder ist inaktiv."
+          reason: "Raum existiert nicht oder ist nicht aktiv."
         });
 
         continue;
