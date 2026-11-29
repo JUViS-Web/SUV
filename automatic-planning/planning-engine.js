@@ -2405,7 +2405,11 @@ const validationResult =
         ["Raumzuweisungen erfolgreich", roomAssignmentResult.assignedCount],
         ["Raumzuweisungen fehlend", roomAssignmentResult.unassignedCount],
         ["Raumvalidierung bestanden", roomValidationResult.valid ? "Ja" : "Nein"],
-        ["Raumkonflikte", roomValidationResult.conflictCount]
+        ["Raumkonflikte", roomValidationResult.conflictCount],
+        ["Schienenraum-Zuweisungen erfolgreich", trackRoomAssignmentResult.assignedCount],
+        ["Schienenraum-Zuweisungen fehlend", trackRoomAssignmentResult.unassignedCount],
+        ["Schienenraum-Validierung bestanden", trackRoomValidationResult.valid ? "Ja" : "Nein"],
+        ["Schienenraum-Konflikte", trackRoomValidationResult.conflictCount]
       ];
 
 const problemHeading = document.createElement("h4");
