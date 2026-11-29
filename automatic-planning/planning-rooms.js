@@ -191,3 +191,48 @@ function assignAutoPlanningRoomToPlacement(
 }
 
 
+/**
+ * Führt die automatische Raumzuweisung
+ * für alle regulären Unterrichtsblöcke durch.
+ */
+function assignAutoPlanningRooms(data, state) {
+  const placements = state.placements.filter(
+    placement =>
+      placement.block.type === "regular"
+  );
+
+  const assigned = [];
+  const unassigned = [];
+
+  for (const placement of placements) {
+    const result = assignAutoPlanningRoomToPlacement(
+      data,
+      state,
+      placement
+    );
+
+    if (result.success) {
+      assigned.push({
+        placement,
+        room: result.room,
+        isFallback: result.isFallback
+      });
+    } else {
+      unassigned.push({
+        placement,
+        reason: result.reason
+      });
+    }
+  }
+
+  return {
+    assigned,
+    unassigned,
+    total: placements.length,
+    assignedCount: assigned.length,
+    unassignedCount: unassigned.length,
+    isComplete: unassigned.length === 0
+  };
+}
+
+
