@@ -235,4 +235,71 @@ function assignAutoPlanningRooms(data, state) {
   };
 }
 
+/**
+ * Prüft unabhängig die Raumzuweisungen.
+ */
+function validateAutoPlanningRooms(data, state) {
+  const conflicts = [];
+  const unassigned = [];
+  const roomOccupancy = new Map();
+
+  const placements = state.placements.filter(
+    placement =>
+      placement.block.type === "regular"
+  );
+
+  for (const placement of placements) {
+    if (!placement.roomId) {
+      unassigned.push({
+        placement,
+        reason: "Kein Raum zugewiesen."
+      });
+
+      continue;
+    }
+
+    const room = data.rooms.find(
+      item => item.id === placement.roomId
+    );
+
+    if (!room || room.is_active === false) {
+      conflicts.push({
+        placement,
+        reason: "Raum existiert nicht oder ist inaktiv."
+      });
+
+      continue;
+    }
+
+    for (
+      let period = placement.periodStart;
+      period <= placement.periodEnd;
+      period++
+    ) {
+      const key =
+        `${placement.roomId}:${placement.weekday}:${period}`;
+
+      if (roomOccupancy.has(key)) {
+        conflicts.push({
+          placement,
+          reason:
+            `Raum ${room.name} ist gleichzeitig mehrfach belegt.`
+        });
+      } else {
+        roomOccupancy.set(key, placement);
+      }
+    }
+  }
+
+  return {
+    valid: conflicts.length === 0,
+    conflictCount: conflicts.length,
+    conflicts,
+    unassigned,
+    total: placements.length,
+    assignedCount:
+      placements.length - unassigned.length - conflicts.length,
+    unassignedCount: unassigned.length
+  };
+}
 
