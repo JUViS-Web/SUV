@@ -2469,6 +2469,14 @@ result.append(
   problemHeading,
   problemList
 );
+
+if (trackPlacementResult.unplacedTracks.length > 0) {
+  result.append(
+    unplacedTrackHeading,
+    unplacedTrackList
+  );
+}
+       
        
     } catch (error) {
       result.textContent =
