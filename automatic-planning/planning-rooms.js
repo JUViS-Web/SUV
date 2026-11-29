@@ -415,4 +415,89 @@ function assignAutoPlanningTrackRooms(data, state) {
   };
 }
 
+/**
+ * Prüft die Raumzuweisungen einzelner Schienenkurse.
+ */
+function validateAutoPlanningTrackRooms(data, state) {
+  const conflicts = [];
+  const unassigned = [];
+  const roomOccupancy = new Map();
+
+  const trackPlacements = state.placements.filter(
+    placement =>
+      placement.block.type === "track"
+  );
+
+  let totalCourses = 0;
+  let assignedCourses = 0;
+
+  for (const placement of trackPlacements) {
+    for (const assignment of placement.assignments || []) {
+      totalCourses++;
+
+      if (!assignment.roomId) {
+        unassigned.push({
+          placement,
+          assignment,
+          reason: "Kein Raum zugewiesen."
+        });
+
+        continue;
+      }
+
+      const room = data.rooms.find(
+        item => item.id === assignment.roomId
+      );
+
+      if (!room || room.is_active === false) {
+        conflicts.push({
+          placement,
+          assignment,
+          reason: "Raum existiert nicht oder ist inaktiv."
+        });
+
+        continue;
+      }
+
+      let hasConflict = false;
+
+      for (
+        let period = placement.periodStart;
+        period <= placement.periodEnd;
+        period++
+      ) {
+        const key =
+          `${assignment.roomId}:${placement.weekday}:${period}`;
+
+        if (roomOccupancy.has(key)) {
+          conflicts.push({
+            placement,
+            assignment,
+            reason:
+              `Raum ${room.name} ist gleichzeitig mehrfach belegt.`
+          });
+
+          hasConflict = true;
+        } else {
+          roomOccupancy.set(key, placement);
+        }
+      }
+
+      if (!hasConflict) {
+        assignedCourses++;
+      }
+    }
+  }
+
+  return {
+    valid: conflicts.length === 0,
+    conflictCount: conflicts.length,
+    conflicts,
+    unassigned,
+    totalCourses,
+    assignedCourses,
+    unassignedCount: unassigned.length
+  };
+}
+
 
