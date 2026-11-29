@@ -2384,7 +2384,11 @@ const validationResult =
         ["Schienenblöcke platziert", trackPlacementResult.placedTrackBlocks],
         ["Schienenblöcke nicht platziert", trackPlacementResult.unplacedTrackBlocks],
         ["Validierung bestanden", validationResult.valid ? "Ja" : "Nein"],
-        ["Erkannte Platzierungskonflikte", validationResult.conflictCount]
+        ["Erkannte Platzierungskonflikte", validationResult.conflictCount],
+        ["Raumzuweisungen erfolgreich", roomAssignmentResult.assignedCount],
+        ["Raumzuweisungen fehlend", roomAssignmentResult.unassignedCount],
+        ["Raumvalidierung bestanden", roomValidationResult.valid ? "Ja" : "Nein"],
+        ["Raumkonflikte", roomValidationResult.conflictCount]
       ];
 
 const problemHeading = document.createElement("h4");
