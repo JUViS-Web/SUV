@@ -2349,6 +2349,14 @@ const roomValidationResult =
     trackPlacementResult
   );
 
+const trackRoomValidationResult =
+  validateAutoPlanningTrackRooms(
+    data,
+    trackPlacementResult
+  );
+       
+
+       
 const validationResult =
   validateAutoPlanningPlacements(
     trackPlacementResult,
