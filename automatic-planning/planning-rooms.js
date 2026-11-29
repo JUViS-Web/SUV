@@ -195,11 +195,31 @@ function assignAutoPlanningRoomToPlacement(
  * Führt die automatische Raumzuweisung
  * für alle regulären Unterrichtsblöcke durch.
  */
-function assignAutoPlanningRooms(data, state) {
-  const placements = state.placements.filter(
+const placements = state.placements
+  .filter(
     placement =>
       placement.block.type === "regular"
-  );
+  )
+  .sort((a, b) => {
+    const subjectA = data.subjects.find(
+      subject => subject.id === a.block.subjectId
+    );
+
+    const subjectB = data.subjects.find(
+      subject => subject.id === b.block.subjectId
+    );
+
+    const requiresSpecialistRoomA =
+      Boolean(subjectA?.required_room_type);
+
+    const requiresSpecialistRoomB =
+      Boolean(subjectB?.required_room_type);
+
+    return (
+      Number(requiresSpecialistRoomB) -
+      Number(requiresSpecialistRoomA)
+    );
+  });
 
   const assigned = [];
   const unassigned = [];
